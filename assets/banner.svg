@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1f3a"/>
+      <stop offset="1" stop-color="#12395f"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+    <style>
+      .t{font-family:'Segoe UI',Helvetica,Arial,sans-serif;fill:#ffffff}
+      .chip{fill:#ffffff;fill-opacity:.08;stroke:#7cc4ff;stroke-opacity:.45}
+      .ct{font-family:Consolas,'Courier New',monospace;font-size:11.5px;fill:#cfe8ff}
+      .line{stroke:#7cc4ff;stroke-opacity:.5;stroke-width:1.5;fill:none}
+    </style>
+  </defs>
+  <rect width="1200" height="300" rx="18" fill="url(#bg)"/>
+  <rect width="1200" height="300" rx="18" fill="url(#grid)"/>
+
+  <!-- left: title -->
+  <g transform="translate(50,0)">
+    <rect x="0" y="92" width="6" height="96" rx="3" fill="#3fb6ff"/>
+    <text x="24" y="128" class="t" font-size="36" font-weight="700">Hospital Appointments</text>
+    <text x="24" y="170" class="t" font-size="36" font-weight="700">&amp; Records Database</text>
+    <text x="24" y="208" class="t" font-size="15" fill-opacity=".75">Relational design in MySQL 8 · ERD → schema → constraints → triggers → queries</text>
+  </g>
+
+  <!-- right: mini ERD, all 10 tables -->
+  <g transform="translate(700,0)">
+    <!-- columns: x=0 (140w), x=170 (150w), x=340 (130w) ; rows y=30,85,140,195,250 -->
+    <!-- lines -->
+    <path class="line" d="M140 60 H170"/>            <!-- PATIENTS - APPOINTMENTS -->
+    <path class="line" d="M245 75 V100"/>            <!-- APPOINTMENTS - MEDICAL_RECORDS -->
+    <path class="line" d="M245 130 V155"/>           <!-- MEDICAL_RECORDS - PRESCRIPTIONS -->
+    <path class="line" d="M245 185 V210"/>           <!-- PRESCRIPTIONS - PRESCRIPTION_DETAILS -->
+    <path class="line" d="M140 225 H170"/>           <!-- MEDICINES - PRESCRIPTION_DETAILS -->
+    <path class="line" d="M320 60 H350"/>            <!-- APPOINTMENTS - DOCTORS -->
+    <path class="line" d="M415 75 V100"/>            <!-- DOCTORS - CLINIC -->
+    <path class="line" d="M415 130 V155"/>           <!-- CLINIC - NURSES -->
+    <path class="line" d="M480 60 H505 V225 H495"/>  <!-- DOCTORS - DOCTOR_AVALIABILITY -->
+
+    <rect class="chip" x="0"   y="45"  width="140" height="30" rx="8"/><text class="ct" x="70"  y="64"  text-anchor="middle">PATIENTS</text>
+    <rect class="chip" x="170" y="45"  width="150" height="30" rx="8"/><text class="ct" x="245" y="64"  text-anchor="middle">APPOINTMENTS</text>
+    <rect class="chip" x="170" y="100" width="150" height="30" rx="8"/><text class="ct" x="245" y="119" text-anchor="middle">MEDICAL_RECORDS</text>
+    <rect class="chip" x="170" y="155" width="150" height="30" rx="8"/><text class="ct" x="245" y="174" text-anchor="middle">PRESCRIPTIONS</text>
+    <rect class="chip" x="160" y="210" width="170" height="30" rx="8"/><text class="ct" x="245" y="229" text-anchor="middle">PRESCRIPTION_DETAILS</text>
+    <rect class="chip" x="0"   y="210" width="140" height="30" rx="8"/><text class="ct" x="70"  y="229" text-anchor="middle">MEDICINES</text>
+    <rect class="chip" x="350" y="45"  width="130" height="30" rx="8"/><text class="ct" x="415" y="64"  text-anchor="middle">DOCTORS</text>
+    <rect class="chip" x="350" y="100" width="130" height="30" rx="8"/><text class="ct" x="415" y="119" text-anchor="middle">CLINIC</text>
+    <rect class="chip" x="350" y="155" width="130" height="30" rx="8"/><text class="ct" x="415" y="174" text-anchor="middle">NURSES</text>
+    <rect class="chip" x="335" y="210" width="160" height="30" rx="8"/><text class="ct" x="415" y="229" text-anchor="middle">DOCTOR_AVALIABILITY</text>
+  </g>
+</svg>
