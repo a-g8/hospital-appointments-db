@@ -1,0 +1,162 @@
+-- START
+USE hospitaldb;
+SET SQL_SAFE_UPDATES = 0;
+
+
+-- ============================== ADD (INSERT) ==============================
+
+-- Add patient
+INSERT INTO patients (first_name, last_name, date_of_birth, gender, phone_number, email, address, emergency_contact, blood_type)
+VALUES ('Khalid', 'Al-Harbi', '1995-06-20', 'Male', '0551112233', 'khalid.live@mail.com', 'Al-Baha', '0553334455', 'O+');
+
+-- Add medicine
+INSERT INTO medicines (medicine_name, strength_mg, type, description)
+VALUES ('Cetirizine', 10.00, 'Tablet', 'Antihistamine');
+
+-- Add clinic
+INSERT INTO clinic (clinic_name, location, phone_number)
+VALUES ('ENT Clinic', 'Al-Baha', '0501231234');
+
+-- Add doctor
+INSERT INTO doctors (first_name, last_name, date_of_birth, gender, phone_number, email, years_of_experience, specialization, consultation_fee, hire_date, d_clinic_id)
+VALUES ('Fahad', 'Al-Otaibi', '1985-04-01', 'Male', '0557771122', 'fahad.live@sarawat.com', 10, 'ENT', 230.00, '2015-01-10', 1);
+
+-- Add nurse
+INSERT INTO nurses (first_name, last_name, date_of_birth, gender, phone_number, email, hire_date, years_of_experience, qualification, n_clinic_id)
+VALUES ('Sahar', 'Al-Malki', '1994-02-11', 'Female', '0541239876', 'sahar.live@sarawat.com', '2020-03-01', 5, 'BSN', 1);
+
+-- Add doctor working day
+INSERT INTO doctor_avaliability (a_doctor_id, date, start_time, end_time)
+VALUES (2, '2026-12-20', '08:00:00', '16:00:00');
+
+-- Add appointment
+INSERT INTO appointments (patient_id, doctor_id, appointment_date, reason_for_visit)
+VALUES (3, 2, '2026-12-10 10:00:00', 'Checkup');
+SET @appt = LAST_INSERT_ID();
+
+-- Complete appointment
+UPDATE appointments SET status = 'Completed' WHERE appointment_id = @appt;
+
+-- Add medical record
+INSERT INTO medical_records (diagnosis, record_date, appointments_id)
+VALUES ('Flu', '2026-12-10', @appt);
+SET @rec = LAST_INSERT_ID();
+
+-- Add prescription
+INSERT INTO prescriptions (medical_record_id, notes, date_of_prescriptions)
+VALUES (@rec, 'Take after meals', '2026-12-10');
+SET @rx = LAST_INSERT_ID();
+
+-- Add prescription medicines
+INSERT INTO prescription_details (prescription_id, medicine_id, quantity, dosage, instruction) VALUES
+(@rx, 1, 10, '1 Tablet', 'Twice daily'),
+(@rx, 5, 7, '1 Tablet', 'Before bed');
+
+
+-- ============================== EDIT (UPDATE) ==============================
+
+-- Edit patient phone
+UPDATE patients SET phone_number = '0559998877' WHERE patient_id = 3;
+
+-- Edit appointment status to Completed
+UPDATE appointments SET status = 'Completed' WHERE appointment_id = 3;
+
+-- Cancel appointment
+UPDATE appointments SET status = 'Cancelled' WHERE appointment_id = 4;
+
+-- Reschedule appointment
+UPDATE appointments SET appointment_date = '2026-12-10 11:00:00' WHERE appointment_id = 19;
+
+-- Edit doctor fee (+10%)
+UPDATE doctors SET consultation_fee = consultation_fee * 1.10 WHERE doctor_id = 5;
+
+-- Edit doctor specialization
+UPDATE doctors SET specialization = 'Pulmonology' WHERE doctor_id = 6;
+
+-- Deactivate doctor working day
+UPDATE doctor_avaliability SET is_active = 0 WHERE a_doctor_id = 2 AND date = '2026-12-20';
+
+-- Edit medicine description
+UPDATE medicines SET description = 'Pain and fever reliever' WHERE medicine_id = 1;
+
+
+-- ============================== DELETE ==============================
+
+-- Delete medicine from prescription
+DELETE FROM prescription_details WHERE prescription_id = 5 AND medicine_id = 4;
+
+-- Delete prescription (details deleted by CASCADE)
+DELETE FROM prescriptions WHERE prescription_id = 16;
+
+-- Delete appointment
+DELETE FROM appointments WHERE appointment_id = 50;
+
+-- Delete patient
+DELETE FROM patients WHERE email = 'khalid.live@mail.com';
+
+-- Delete nurse
+DELETE FROM nurses WHERE email = 'sahar.live@sarawat.com';
+
+-- Delete patient with appointments (FK error 1451)
+DELETE FROM patients WHERE patient_id = 1;
+
+
+-- ============================== ALTER TABLE ==============================
+
+-- Add column
+ALTER TABLE doctors ADD COLUMN qualification VARCHAR(100) NULL;
+
+-- Remove column
+ALTER TABLE doctors DROP COLUMN qualification;
+
+-- Modify column type
+ALTER TABLE medicines MODIFY type VARCHAR(60) NOT NULL;
+
+-- Add CHECK
+ALTER TABLE medicines ADD CONSTRAINT chk_medicines_type CHECK (type IN ('Tablet', 'Capsule', 'Syrup', 'Injection'));
+
+-- Test CHECK (error 3819)
+INSERT INTO medicines (medicine_name, strength_mg, type) VALUES ('Test Med', 5.00, 'Spray');
+
+-- Remove CHECK
+ALTER TABLE medicines DROP CHECK chk_medicines_type;
+
+-- Add UNIQUE
+ALTER TABLE medicines ADD UNIQUE KEY uq_medicine_name (medicine_name);
+
+-- Test UNIQUE (error 1062)
+INSERT INTO medicines (medicine_name, strength_mg, type) VALUES ('Paracetamol', 500.00, 'Tablet');
+
+-- Remove UNIQUE
+ALTER TABLE medicines DROP INDEX uq_medicine_name;
+
+-- Add DEFAULT
+ALTER TABLE prescriptions ALTER notes SET DEFAULT 'No notes';
+
+-- Remove DEFAULT
+ALTER TABLE prescriptions ALTER notes DROP DEFAULT;
+
+-- Change foreign key to ON DELETE CASCADE
+ALTER TABLE prescription_details DROP FOREIGN KEY fk_details_prescription;
+ALTER TABLE prescription_details ADD CONSTRAINT fk_details_prescription FOREIGN KEY (prescription_id)
+      REFERENCES prescriptions (prescription_id) ON DELETE CASCADE;
+
+
+-- ============================== TRIGGER ==============================
+
+-- Create trigger
+DELIMITER $$
+CREATE TRIGGER trg_medicines_bi
+BEFORE INSERT ON medicines FOR EACH ROW
+BEGIN
+  IF NEW.strength_mg > 2000 THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Medicine strength cannot be more than 2000 mg';
+  END IF;
+END$$
+DELIMITER ;
+
+-- Test trigger (error 1644)
+INSERT INTO medicines (medicine_name, strength_mg, type) VALUES ('Strong Med', 5000.00, 'Tablet');
+
+-- Remove trigger
+DROP TRIGGER trg_medicines_bi;
